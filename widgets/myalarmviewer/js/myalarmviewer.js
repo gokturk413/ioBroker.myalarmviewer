@@ -7,7 +7,7 @@
 */
 "use strict";
 
-/* global $, vis, systemDictionary nnnn*/
+/* global $, vis, systemDictionary */
 
 // add translations for edit mode
 $.extend(
