@@ -1,12 +1,12 @@
 {
-  "name": "iobroker.my-alarmviewer",
+  "name": "iobroker.myalarmviewer",
   "version": "0.0.1",
   "description": "My-Alarm adapter Viewer widget For Vis",
   "author": {
     "name": "Kamran Mustafayev",
     "email": "gokturk413@gmail.com"
   },
-  "homepage": "https://github.com/gokturk413/ioBroker.my-alarmviewer",
+  "homepage": "https://github.com/gokturk413/ioBroker.myalarmviewer",
   "license": "MIT",
   "keywords": [
     "My-alarm",
@@ -16,7 +16,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git@github.com:gokturk413/ioBroker.my-alarmviewer.git"
+    "url": "git@github.com:gokturk413/ioBroker.myalarmviewer.git"
   },
   "engines": {
     "node": ">= 16"
@@ -30,7 +30,7 @@
     "@iobroker/adapter-dev": "^1.2.0",
     "@iobroker/testing": "^4.1.0"
   },
-  "main": "widgets/my-alarmviewer.html",
+  "main": "widgets/myalarmviewer.html",
   "files": [
     "widgets/**/!(tsconfig|tsconfig.*|.eslintrc).json",
     "widgets/**/*.{html,css,png,svg,jpg,js}",
@@ -45,7 +45,7 @@
     "release": "release-script"
   },
   "bugs": {
-    "url": "https://github.com/gokturk413/ioBroker.my-alarmviewer/issues"
+    "url": "https://github.com/gokturk413/ioBroker.myalarmviewer/issues"
   },
   "readmeFilename": "README.md"
 }

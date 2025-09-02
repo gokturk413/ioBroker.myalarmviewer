@@ -1,7 +1,7 @@
 {
     "cli": true,
     "target": "directory",
-    "adapterName": "my-alarmviewer",
+    "adapterName": "myalarmviewer",
     "title": "My Alarm Viewer for Vis",
     "description": "My-Alarm adapter Viewer widget For Vis",
     "keywords": [

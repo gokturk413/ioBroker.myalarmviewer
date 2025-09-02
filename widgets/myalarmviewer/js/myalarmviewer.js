@@ -1,5 +1,5 @@
 /*
-    ioBroker.vis my-alarmviewer Widget-Set
+    ioBroker.vis myalarmviewer Widget-Set
 
     version: "0.0.1"
 
@@ -32,14 +32,14 @@ $.extend(
 );
 
 var mydata;
-// this code can be placed directly in my-alarmviewer.html
+// this code can be placed directly in myalarmviewer.html
 
-vis.binds["my-alarmviewer"] = {
+vis.binds["myalarmviewer"] = {
     version: "0.0.1",
     showVersion: function () {
-        if (vis.binds["my-alarmviewer"].version) {
-            console.log('Version my-alarmviewer: ' + vis.binds["my-alarmviewer"].version);
-            vis.binds["my-alarmviewer"].version = null;
+        if (vis.binds["myalarmviewer"].version) {
+            console.log('Version myalarmviewer: ' + vis.binds["myalarmviewer"].version);
+            vis.binds["myalarmviewer"].version = null;
         }
     },
     alarmviewer:{
@@ -49,7 +49,7 @@ vis.binds["my-alarmviewer"] = {
         // if nothing found => wait
         if (!$div.length) {
             return setTimeout(function () {
-                vis.binds["my-alarmviewer"].alarmviewer.createWidget(widgetID, view, data, style);
+                vis.binds["myalarmviewer"].alarmviewer.createWidget(widgetID, view, data, style);
             }, 100);
         }
 
@@ -59,7 +59,7 @@ vis.binds["my-alarmviewer"] = {
         text += 'Color: <span style="color: ' + data.myColor + '">' + data.myColor + '</span><br>';
         text += 'extraAttr: ' + data.extraAttr + '<br>';
         text += 'Browser instance: ' + vis.instance + '<br>';*/
-        text += 'htmlText: <div id="alarm-table"></div><audio id="myAlarmAudio" muted="muted" controls loop><source id="playerSource" src="widgets/my-alarmviewer/sounds/Fire_pager.mp3" type="audio/ogg">Your browser does not support the audio element.</audio>';
+        text += 'htmlText: <div id="alarm-table"></div><audio id="myAlarmAudio" muted="muted" controls loop><source id="playerSource" src="widgets/myalarmviewer/sounds/Fire_pager.mp3" type="audio/ogg">Your browser does not support the audio element.</audio>';
         
         var alarmtable='';
         createTable();
@@ -69,7 +69,7 @@ vis.binds["my-alarmviewer"] = {
 
         // subscribe on updates of value
         function onChange(e, newVal, oldVal) {
-            $div.find('.my-alarmviewer-value').html(newVal);
+            $div.find('.myalarmviewer-value').html(newVal);
             alarmtable.setData(newVal);
             checkalarmforSound();
         }
@@ -97,7 +97,7 @@ vis.binds["my-alarmviewer"] = {
             if(newVal==true)
             {
                 var state = vis.states[data.oid_Sound + '.val'];
-                $("#playerSource").attr("src", 'widgets/my-alarmviewer/sounds/'+state);
+                $("#playerSource").attr("src", 'widgets/myalarmviewer/sounds/'+state);
                 audio[0].pause();
                 audio[0].load();
                 audio[0].play();
@@ -162,6 +162,15 @@ vis.binds["my-alarmviewer"] = {
                     { title: "Acknowledge", field: "Acknowledge", width: 80, headerFilter: "input" },
                     { title: "Acknowledge Time", field: "acknowledgetime", width: 150, headerFilter: "input" },
                     { title: "Ack/Unack", formatter: printIcon, width: 80, align: "center", headerFilter: "input", cellClick: function (e, cell) { /*alert("Printing row data for: " + cell.getRow().getData().name)*/ } },
+                    {
+                        title: "<button id='ack-all-column-btn' class='btn btn-sm btn-warning' style='padding: 2px 6px; font-size: 11px;'>ACK ALL</button>",
+                        field: "status",
+                        width: 80,
+                        align: "center",
+                        formatter: function(cell, formatterParams) {
+                            return "";
+                        }
+                    }                    
                 ],
                 /*rowClick: function (e, row) { //trigger an alert message when the row is clicked
                     //alert("Row " + row.getData().id + " Clicked!!!!");
@@ -183,6 +192,31 @@ vis.binds["my-alarmviewer"] = {
                         pauseAudio();
                     }
             });
+            
+            // Add event handler for Ack All button
+            $(document).on('click', '#ack-all-column-btn', function(e) {
+                e.preventDefault();
+                var tableData = alarmtable.getData();
+                tableData.forEach(function(row) {
+                    if (row.id != 'undefined' && (row.Acknowledge !== "true" && row.Acknowledge !== true)) {
+                        // Update row to acknowledged
+                        //alarmtable.updateRow(row.id, {Acknowledge: "true", acknowledgetime: new Date().toLocaleString()});
+                        vis.conn._socket.emit('sendTo', 'myalarm.0', 'ackAlarm', { alarmId: row.id }, function (response) {
+                            if (response.success) {
+                              //showMessage('Alarm uğurla acknowledge edildi', 'info');
+                            } else {
+                              //showMessage('Acknowledge mümkün olmadı', 'error');
+                            }
+                          });
+                          
+                        // Send to ioBroker
+                        // vis.setValue(mydata.oid_Ack, row.id);
+                    }
+                });
+                // Turn off alarm sound
+                // vis.setValue(mydata.oid_IsAlarm, false);
+                pauseAudio();
+            });
         //});
     }
         ////////////////////////////////////////////////////////////////////////////////////////////
@@ -200,7 +234,7 @@ historicalalarmviewer:{
         // if nothing found => wait
         if (!$div.length) {
             return setTimeout(function () {
-                vis.binds["my-alarmviewer"].historicalalarmviewer.createWidget(widgetID, view, data, style,wtype);
+                vis.binds["myalarmviewer"].historicalalarmviewer.createWidget(widgetID, view, data, style,wtype);
             }, 100);
           }
 
@@ -208,7 +242,7 @@ historicalalarmviewer:{
 
         // subscribe on updates of value
         function onChange(e, newVal, oldVal) {
-            $div.find('.my-alarmviewer-value').html(newVal);
+            $div.find('.myalarmviewer-value').html(newVal);
             //checkalarmforSound();
         }
             
@@ -241,13 +275,15 @@ historicalalarmviewer:{
             daterangepicker.appendTo('#daterangepicker');
             
             
+            
+
             function getalarm()
             {
                 var range = daterangepicker.getSelectedRange();
                 var formattedStartDate = moment(range.startDate).format('YYYY-MM-DD HH:mm:ss');
                 var formattedEndDate = moment(range.endDate).format('YYYY-MM-DD HH:mm:ss');
                 //var tabledata = [{"id":5,"Tagname":"modbus.0.holdingRegisters.44022_Retrieve_Previous_Batch","Alarmtype":"alarm","alarmtime":"2018-06-18 19:32:08","Description":"fcndksjnvjsdbvjrdsdsvsd dgbsfwef wegrgwrgrv erg","LimitValue":2,"Limitmessage":"iki","HIGH_LOW":"high","AlarmTime":1529335928017,"AlarmValue":"21","Acknowledge":"ack","acknowledgetime":"2024-04-02 10:19:08"},{"id":6,"Tagname":"modbus.0.holdingRegisters.44022_Retrieve_Previous_Batch","Alarmtype":"alarm","alarmtime":"2018-06-18 19:32:09","Description":"…","LimitValue":50,"Limitmessage":"fdfdffdf","HIGH_LOW":"high","AlarmTime":1712397694408,"AlarmValue":"54","Acknowledge":"ack","acknowledgetime":"2024-04-06 14:01:55"},{"id":7,"Tagname":"my-opcua.0.ns=2___s=Rslinx_For_IO___Device1___Pipeline___Online___LT_25","Alarmtype":"alarm","alarmtime":"2024-04-06 14:02:03","Description":"cd","LimitValue":50,"Limitmessage":"fdfdffdf","HIGH_LOW":"high","AlarmTime":1712397723356,"AlarmValue":"56","Acknowledge":"ack","acknowledgetime":"2024-04-06 14:02:24"}];
-                vis.conn._socket.emit('sendTo', 'my-alarm.0', 'getlog', {'startdate': formattedStartDate,'enddate': formattedEndDate, }, function (callback) {
+                vis.conn._socket.emit('sendTo', 'myalarm.0', 'getlog', {'startdate': formattedStartDate,'enddate': formattedEndDate, }, function (callback) {
                  table.setData(callback);
                 });
                 
@@ -331,6 +367,10 @@ historicalalarmviewer:{
                     { title: "Ack/Unack", formatter: printIcon, width: 80, align: "center", headerFilter: "input", cellClick: function (e, cell) { /*alert("Printing row data for: " + cell.getRow().getData().name)*/ } },
                 ],
             });
+
+            vis.conn._socket.emit('sendTo', 'myalarm.0', 'getloglimit50',{}, function (callback) {
+                 table.setData(callback);
+            });
         //},false);
   
     
@@ -340,7 +380,7 @@ historicalalarmviewer:{
 };
 
 
-vis.binds["my-alarmviewer"].showVersion();
+vis.binds["myalarmviewer"].showVersion();
 
 var audio = $("#myAlarmAudio");
 
