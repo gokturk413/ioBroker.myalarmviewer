@@ -34,6 +34,7 @@
   "files": [
     "widgets/**/!(tsconfig|tsconfig.*|.eslintrc).json",
     "widgets/**/*.{html,css,png,svg,jpg,js}",
+    "widgets/myalarmviewer/sounds/",
     "www/",
     "io-package.json",
     "LICENSE"
